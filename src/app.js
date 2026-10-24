@@ -13,4 +13,14 @@ app.use(express.urlencoded({extended:true,limit:"16kb"})); // us eto encode the 
 app.use(express.static("public"))// use for public image aur materials 
 app.use(cookieParser());
 
+//routes
+ 
+import userRouter from "./routes/user.routes.js"
+
+// routes declaration
+app.use("/api/v1/users",userRouter)
+
+
+
+
 export {app};
