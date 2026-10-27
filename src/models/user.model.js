@@ -1,73 +1,74 @@
-import mongoose, { Schema } from "mongoose";
-import jwt  from "jsonwebtoken";
-import bcrypt from "bcrypt";
-
+import mongoose, {Schema} from "mongoose";
+import jwt from "jsonwebtoken"
+import bcrypt from "bcrypt"
 
 const userSchema = new Schema(
-  {
-    watchHistory: {},
-    userName: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-      index: true, // helps to create function searching easy
-    },
-    email: {
-      type: String,
-      required: true,
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    fullName: {
-      type: String,
-      required: true,
-      unique: true,
-      trim: true,
-      index: true,
-    },
-    avatar: {
-      type: String, // cloudinary url
-      required: true,
-    },
-    coverImage: {
-      type: String, // cloudinary url
-    },
-    watchHistory: [// created as array to store multiple things
-      {
-        type: Schema.Types.ObjectId,// is use to fatch the Id of video schema
-        ref: "Video",
-      },
-    ],
-    password: {
-      type: String,
-      required: [true, "Password is required"],
-    },
-    refreshToken: {
-      type: String,
-    },
-  },
-  { timestamps: true },
-);
+    {
+        userName: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true, 
+            index: true
+        },
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowecase: true,
+            trim: true, 
+        },
+        fullName: {
+            type: String,
+            required: true,
+            trim: true, 
+            index: true
+        },
+        avatar: {
+            type: String, // cloudinary url
+            required: true,
+        },
+        coverImage: {
+            type: String, // cloudinary url
+        },
+        watchHistory: [
+            {
+                type: Schema.Types.ObjectId,
+                ref: "Video"
+            }
+        ],
+        password: {
+            type: String,
+            required: [true, 'Password is required']
+        },
+        refreshToken: {
+            type: String
+        }
 
-userSchema.pre("save",async function (next){
-    if(!this.isModified("password")) return next();
-    this.password= await bcrypt.hash(this.password,10)
-    next()
-} )
+    },
+    {
+        timestamps: true
+    }
+)
 
-userSchema.method.isCorrect =async function (password) {
-    return await bcrypt.compare(password,this.password);
-};
+userSchema.pre("save", async function () {
+    if(!this.isModified("password")) return ;
+
+    this.password = await bcrypt.hash(this.password, 10)
+    
+})
+
+userSchema.methods.isPasswordCorrect = async function(password){
+    return await bcrypt.compare(password, this.password)
+}
 
 userSchema.methods.generateAccessToken = function(){
     return jwt.sign(
         {
             _id: this._id,
             email: this.email,
-            username: this.username,
+            username: this.userName,
             fullName: this.fullName
         },
         process.env.ACCESS_TOKEN_SECRET,
@@ -89,4 +90,4 @@ userSchema.methods.generateRefreshToken = function(){
     )
 }
 
-export const User = mongoose.model("User", userSchema);
+export const User = mongoose.model("User", userSchema)

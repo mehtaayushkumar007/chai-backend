@@ -1,6 +1,7 @@
 import { Router } from "express";
-import { registeruser } from "../controllers/user.controller.js";
+import { loginUser, registeruser } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 const router = Router();
 
 router.route("/register").post(
@@ -10,12 +11,19 @@ router.route("/register").post(
         {
             name:"avatar",
             maxCount:1
-        },{
+        },
+        {
             name:"coverImage",
             maxCount:1
         }
     ]),
     registeruser)
+
+router.route("/login").post(loginUser)
+router.route("/logout").post(verifyJWT, loginUser)
+
+
+
 
 
 export default router;
